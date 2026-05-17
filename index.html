@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OPM ARUA SACCO PRO SYSTEM</title>
+<!-- Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  * {margin:0;padding:0;box-sizing:border-box;font-family:Poppins}
+  body {background:#f4f6f9; line-height:1.4; font-size:16px;}
+  
+  header {
+    background:#003366; color:white; padding:15px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:999;
+    flex-wrap:wrap;
+  }
+  header h2 { flex:1; font-size:1.2em; }
+  header div { display:flex; gap:8px; flex-wrap:wrap; }
+  header button {
+    padding:8px 12px; font-size:1em; border:none; border-radius:5px; cursor:pointer;
+  }
+  
+  /* Layout container */
+  .container {
+    display:flex; flex-direction:row; min-height: calc(100vh - 60px);
+  }
+  /* Sidebar styles with responsive behavior */
+  .sidebar {
+    background: #003366; display: flex; flex-direction: column; width: 250px; padding: 10px; flex-shrink: 0;
+  }
+  .sidebar button {
+    background: #0055aa; color: #fff; margin: 5px 0; padding:15px; width:100%; font-size:1em; border:none; border-radius:4px; cursor:pointer;
+    transition: background 0.3s;
+  }
+  .sidebar button:hover { background: #0077cc }
+  
+  /* Main content area */
+  .main {
+    flex:1; padding:20px; overflow-x:auto;
+  }
+  section { display:none; }
+  section.active { display:block; }
+  
+  /* Cards styles */
+  .cards {
+    display:flex; gap:15px; flex-wrap:wrap; margin-bottom:20px;
+  }
+  .card {
+    flex:1; min-width:180px; background:white; padding:20px; border-radius:10px; text-align:center; box-shadow:0 2px 5px rgba(0,0,0,0.1);
+  }
+  
+  /* Tables */
+  table {
+    width:100%; border-collapse:collapse; background:white; margin-top:10px; font-size:1em;
+  }
+  th, td { padding:10px; border-bottom:1px solid #ddd; }
+  th { background:#003366; color:white; }
+  /* Buttons inside tables for actions */
+  button.action {
+    padding:8px 12px; font-size:1em; border:none; border-radius:4px; cursor:pointer;
+  }
+  /* Responsive table wrapping */
+  .table-container { overflow-x:auto; }
+  
+  /* Forms and inputs */
+  form input, form select {
+    padding:10px; margin:5px; font-size:1em; border:1px solid #ccc; border-radius:6px; width:100%; box-sizing:border-box;
+  }
+  button.submit {
+    margin-top:10px; padding:12px 20px; font-size:1.1em; width:100%; max-width:200px; align-self:center;
+  }
+  
+  /* Responsive adjustments */
+  @media(max-width:900px) {
+    .container { flex-direction:column; }
+    .sidebar { width:100%; flex-direction:row; overflow-x:auto; }
+    .sidebar button { flex:1; font-size:1em; padding:12px; }
+    .main { padding:10px; }
+    .cards { flex-direction:column; }
+    table { font-size:0.9em; }
+  }
+  
+  /* Touch targets for buttons and inputs */
+  button, input, select {
+    font-size:1em;
+  }
+.darkMode{
+background:#1e1e1e;
+color:white;
+}
+
+.darkMode table{
+background:#2b2b2b;
+}
+
+.darkMode th{
+background:#000;
+}
+</style>
+</head>
+<body>
+
+<!-- Login Overlay -->
+<div id="loginOverlay" style="
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  display: flex; justify-content: center; align-items: center;
+  z-index: 9999; padding: 20px; font-family: 'Poppins', sans-serif;
+">
+  <div style="
+    background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+    padding: 30px; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    max-width: 400px; width: 100%; display: flex; flex-direction: column; align-items: center;
+  ">
+    <h2 style="color: #fff; margin-bottom: 20px; font-weight: 600;">OPM Arua Staff Savings and Loan Scheme System - Login</h2>
+    <input id="username" placeholder="Username" style="
+      width: 100%; max-width: 300px; padding: 15px; border: none; border-radius: 8px;
+      margin-bottom: 15px; font-size: 1em; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: all 0.2s ease;
+    " onfocus="this.style.transform='scale(1.02)'" onblur="this.style.transform='scale(1)'">
+    <input id="password" type="password" placeholder="Password" style="
+      width: 100%; max-width: 300px; padding: 15px; border: none; border-radius: 8px;
+      margin-bottom: 20px; font-size: 1em; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: all 0.2s ease;
+    " onfocus="this.style.transform='scale(1.02)'" onblur="this.style.transform='scale(1)'">
+    <button onclick="login()" class="submit" style="
+      width: 100%; max-width: 300px; padding: 15px; border: none; border-radius: 8px;
+      background: #fff; color: #007bff; font-size: 1em; font-weight: 600; cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: all 0.3s ease;
+    " onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='#fff'">Login</button>
+  </div>
+</div>
+
+<!-- Main App, hidden initially -->
+<div id="app" style="display:none; width:100%;">
+<header>
+<h2 style="margin:0; font-size:1.2em;">OPM Arua Staff Savings and Loan Scheme System</h2>
+<div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+<button onclick="toggleDark()">Dark</button>
+<button onclick="backup()">Backup</button>
+<button onclick="restore()">Restore</button>
+<button onclick="logout()">Logout</button>
+</div>
+</header>
+
+<div class="container">
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+<button class="admin-only" onclick="showSection('dashboard')">Dashboard</button>
+<button class="admin-only" onclick="showSection('members')">Members</button>
+<button class="admin-only" onclick="showSection('savings')">Savings</button>
+<button class="admin-only" onclick="showSection('loans')">Loans</button>
+<button class="admin-only" onclick="showSection('repayments')">Repayments</button>
+<button class="admin-only" onclick="showSection('dividends')">Interest</button>
+<button class="admin-only" onclick="showSection('reports')">Reports</button>
+<button class="admin-only" onclick="showSection('audit')">Audit</button>
+
+<button class="member-only" onclick="showSection('memberPortal')">My Account</button>
+<button onclick="downloadStatement()">Download My Statement</button>
+</div>
+
+<!-- Main Content -->
+<div class="main" style="flex:1; overflow-x:auto;">
+<!-- Dashboard -->
+<section id="dashboard" class="active">
+<h2>Dashboard</h2>
+<div class="cards">
+<div class="card"><h3>Total Members</h3><p id="membersCount">0</p></div>
+<div class="card"><h3>Total Savings</h3><p id="savingsCount">0 UGX</p></div>
+<div class="card"><h3>Total Loans</h3><p id="loanCount">0 UGX</p></div>
+<div class="card"><h3>Loan Balance</h3><p id="balanceCount">0 UGX</p></div>
+</div>
+<canvas id="financeChart" style="max-width:100%; height:auto;"></canvas>
+</section>
+<!-- Member Self-Service Portal -->
+    <section id="memberPortal" class="member-only">
+
+<h2>Member Self-Service Portal</h2>
+
+<div class="cards">
+
+<div class="card">
+<h3>Total Savings</h3>
+<p id="mSavings">0 UGX</p>
+</div>
+
+<div class="card">
+<h3>Total Loan</h3>
+<p id="mLoan">0 UGX</p>
+</div>
+
+<div class="card">
+<h3>Loan Balance</h3>
+<p id="mBalance">0 UGX</p>
+</div>
+
+<div class="card">
+<h3>Dividends</h3>
+<p id="mDividend">0 UGX</p>
+</div>
+
+</div>
+
+<h3>My Savings Transactions</h3>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Amount</th>
+<th>Source</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="memberSavingsTable"></tbody>
+</table>
+
+<h3>My Loan Records</h3>
+<table>
+<thead>
+<tr>
+<th>Loan Date</th>
+<th>Amount</th>
+<th>Interest</th>
+<th>Months</th>
+<th>Balance</th>
+</tr>
+</thead>
+<tbody id="memberLoanTable"></tbody>
+</table>
+
+<h3>My Repayments</h3>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Amount</th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody id="memberRepayTable"></tbody>
+</table>
+
+</section>
+
+<!-- Members -->
+<section id="members">
+<h2>Members Management</h2>
+<div class="cards">
+<div class="card"><h3>Total Members</h3><p id="membersCount">0</p></div>
+<div class="card"><h3>Active Members</h3><p id="activeMembers">0</p></div>
+<div class="card"><h3>Total Share Capital</h3><p id="totalShares">0 UGX</p></div>
+</div>
+<h3>My Financial Statement</h3>
+
+<div id="memberStatement"></div>
+
+<h3>Add / Register Member</h3>
+<form id="memberForm" style="display:grid; grid-template-columns:1fr; gap:10px;">
+<!-- Form fields -->
+<input id="staff" placeholder="Staff ID / Member ID" required>
+<select id="gender" required>
+<option value="">Gender</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+<input id="nid" placeholder="National ID">
+<input id="dept" placeholder="Position" required>
+<input id="phone" placeholder="Phone Number" required>
+<input id="email" type="email" placeholder="Email Address" required>
+<input id="address" placeholder="Address">
+<input id="share" type="number" placeholder="Initial Share Capital" required>
+<input id="joinDate" type="date" required>
+<input id="guarantor1" placeholder="Guarantor Staff ID">
+<input id="guarantor2" placeholder="Second Guarantor">
+<select id="status" required>
+<option value="Active">Active</option>
+<option value="Suspended">Suspended</option>
+</select>
+<button onclick="generateMemberCard('${m.staff}')">ID Card</button><input id="name" placeholder="Full Name" required>
+<label>Profile Photo</label>
+<input type="file" id="photo" accept="image/*" />
+<img id="photoPreview" src="" style="display:none; max-width:100px; margin-top:10px;">
+<button type="submit" class="submit">Register Member</button>
+
+</form>
+
+<!-- Search & Filter -->
+<div class="memberTools" style="margin-top:15px; display:flex; flex-wrap:wrap; gap:10px;">
+<input id="searchMember" placeholder="Search name / staff / phone..." onkeyup="searchMembers()" style="flex:1;">
+<select id="filterDept" onchange="filterMembers()" style="min-width:150px;">
+<option value="">Filter by Department</option>
+</select>
+</div>
+
+<!-- Members Table -->
+<div class="table-container" style="margin-top:15px;">
+<table style="width:100%; font-size:0.9em;">
+<thead>
+<tr>
+<th>Photo</th>
+<th>Name</th>
+<th>Staff ID</th>
+<th>Gender</th>
+<th>Position</th>
+<th>Phone</th>
+<th>Shares</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="memberTable"></tbody>
+</table>
+</div>
+</section>
+
+<!-- Savings -->
+<section id="savings">
+<h2>Savings</h2>
+<form id="savingForm" style="display:grid; gap:10px;">
+<div style="display:flex; flex-wrap:wrap; gap:10px;">
+<input id="sMember" placeholder="Staff ID" required>
+<input id="sDate" type="date" placeholder="Date" required>
+<input id="sAmount" type="number" placeholder="Amount" required>
+<select id="sSource" required>
+<option value="">Select Source</option>
+<option>Cash</option>
+<option>Mobile Money</option>
+<option>Bank</option>
+<option>From Monthly Salary</option>
+</select>
+<input id="sReference" placeholder="Transaction Reference / ID">
+<input id="sNotes" placeholder="Notes / Description">
+<select id="sStatus" required>
+<option value="Pending">Pending</option>
+<option value="Confirmed">Confirmed</option>
+</select>
+</div>
+<button type="submit" class="submit">Add Saving</button>
+</form>
+<div style="margin-top:20px;">
+<h3>Total Savings: <span id="totalSavings">0</span></h3>
+<p>Total Confirmed Savings: <span id="confirmedSavings">0</span></p>
+</div>
+<table style="width:100%; font-size:0.9em;">
+<thead><tr><th>Member</th><th>Date</th><th>Amount</th><th>Source</th><th>Reference</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead>
+<tbody id="savingTable"></tbody>
+</table>
+</section>
+
+<!-- Dividends -->
+<section id="dividends">
+<h2>Dividends</h2>
+<input id="profit" type="number" placeholder="Total SACCO Profit" />
+<button onclick="calculateDividends()" style="margin-top:10px;">Calculate</button>
+<table style="width:100%; font-size:0.9em;">
+<thead><tr><th>Member ID</th><th>Name</th><th>Savings</th><th>Dividend</th></tr></thead>
+<tbody id="dividendTable"></tbody>
+</table>
+</section>
+
+<!-- Loans -->
+<section id="loans">
+<h2>Loans</h2>
+
+<form id="loanForm" style="display:grid; gap:10px;">
+<div style="display:flex; flex-wrap:wrap; gap:10px;">
+
+<input id="loanMember" placeholder="Staff ID" required />
+<input id="loanAmount" type="number" placeholder="Amount" required />
+<input id="interest" type="number" placeholder="Interest %" required />
+<input id="months" type="number" placeholder="Months" required />
+<input id="loanDate" type="date" required />
+<input id="loanPurpose" placeholder="Purpose / Type" required />
+<input id="loanRef" placeholder="Loan Reference / ID" />
+
+<select id="loanStatus" required>
+<option value="Pending">Pending</option>
+<option value="Approved">Approved</option>
+<option value="Rejected">Rejected</option>
+</select>
+
+</div>
+
+<button class="submit">Apply Loan</button>
+
+</form>
+
+<table style="width:100%; font-size:0.9em;">
+<thead>
+<tr>
+<th>Member</th>
+<th>Amount</th>
+<th>Interest %</th>
+<th>Months</th>
+<th>Status</th>
+<th>Balance</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="loanTable"></tbody>
+
+</table>
+</section>
+
+<!-- Loan Repayments -->
+<section id="repayments">
+<h2>Loan Repayments</h2>
+<form id="repayForm" style="display:grid; gap:10px;">
+<div style="display:flex; flex-wrap:wrap; gap:10px;">
+<input id="repayMember" placeholder="Staff ID" required />
+<input id="repayAmount" type="number" placeholder="Amount" required />
+<input id="paymentDate" type="date" placeholder="Payment Date" required />
+<select id="paymentMethod" required>
+<option value="">Select Method</option>
+<option>Cash</option>
+<option>Mobile Money</option>
+<option>Bank Transfer</option>
+</select>
+</div>
+<button class="submit">Record Payment</button>
+</form>
+<table style="width:100%; font-size:0.9em;">
+<thead><tr><th>Member</th><th>Paid</th><th>Payment Date</th><th>Method</th><th>Balance</th></tr></thead>
+<tbody id="repayTable"></tbody>
+</table>
+</section>
+
+<!-- Reports & Dashboard -->
+<section id="reports" style="padding: 20px; font-family: 'Poppins', sans-serif; max-width: 1200px; margin: auto;">
+  <h2 style="text-align: center; margin-bottom: 20px; color: #333;">Dashboard & Reports</h2>
+
+  <!-- Dashboard Summary Card -->
+  <div style="
+    background: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 20px; margin-bottom: 30px;
+  ">
+    <h3 style="margin-bottom: 15px; color: #007bff;">Dashboard Summary</h3>
+    <div id="dashboardMetrics" style="display: flex; flex-wrap: wrap; gap: 20px;">
+      <!-- Metrics dynamically injected here -->
+    </div>
+  </div>
+
+  <!-- Buttons Panel -->
+  <div style="
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-bottom: 30px;
+  ">
+    <button onclick="generateMemberSummary()" style="
+      background: #007bff; color: #fff; border: none; border-radius: 8px; padding: 12px 20px;
+      font-size: 1em; cursor: pointer; transition: background 0.3s, transform 0.2s;
+    " onmouseover="this.style.background='#0056b3'" onmouseout="this.style.background='#007bff'">Member Summary</button>
+
+    <button onclick="generateSavingsReport()" style="
+      background: #28a745; color: #fff; border: none; border-radius: 8px; padding: 12px 20px;
+      font-size: 1em; cursor: pointer; transition: background 0.3s, transform 0.2s;
+    " onmouseover="this.style.background='#1e7e34'" onmouseout="this.style.background='#28a745'">Savings Report</button>
+
+    <button onclick="generateDividendsReport()" style="
+      background: #ffc107; color: #212529; border: none; border-radius: 8px; padding: 12px 20px;
+      font-size: 1em; cursor: pointer; transition: background 0.3s, transform 0.2s;
+    " onmouseover="this.style.background='#e0a800'" onmouseout="this.style.background='#ffc107'">Dividends Report</button>
+
+    <button onclick="generateIncomeStatement()" style="
+      background: #17a2b8; color: #fff; border: none; border-radius: 8px; padding: 12px 20px;
+      font-size: 1em; cursor: pointer; transition: background 0.3s, transform 0.2s;
+    " onmouseover="this.style.background='#117a8b'" onmouseout="this.style.background='#17a2b8'">Income Statement</button>
+
+    <button onclick="generateBalanceSheet()" style="
+      background: #6f42c1; color: #fff; border: none; border-radius: 8px; padding: 12px 20px;
+      font-size: 1em; cursor: pointer; transition: background 0.3s, transform 0.2s;
+    " onmouseover="this.style.background='#59359b'" onmouseout="this.style.background='#6f42c1'">Balance Sheet</button>
+
+    <button onclick="generateCashFlow()" style="
+      background: #fd7e14; color: #fff; border: none; border-radius: 8px; padding: 12px 20px;
+      font-size: 1em; cursor: pointer; transition: background 0.3s, transform 0.2s;
+    " onmouseover="this.style.background='#e46b0f'" onmouseout="this.style.background='#fd7e14'">Cash Flow</button>
+
+    <button onclick="exportCurrentReport()" style="
+      background: #20c997; color: #fff; border: none; border-radius: 8px; padding: 12px 20px;
+      font-size: 1em; cursor: pointer; transition: background 0.3s, transform 0.2s;
+    " onmouseover="this.style.background='#159b86'" onmouseout="this.style.background='#20c997'">Export to Excel</button>
+  </div>
+
+  <!-- Report Output -->
+  <div style="
+    background: #fff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    padding: 20px; min-height: 200px;
+  " id="reportOutput">
+    <!-- Generated report will appear here -->
+  </div>
+</section>
+
+<!-- Audit Logs -->
+<section id="audit">
+<h2>Audit Logs</h2>
+<div style="overflow-x:auto;">
+<table style="width:100%; font-size:0.9em;">
+<thead>
+<tr><th>Time</th><th>User</th><th>Action</th></tr>
+</thead>
+<tbody id="auditTable"></tbody>
+</table>
+</div>
+</section>
+
+</div> <!-- close main -->
+</div> <!-- close container -->
+</div> <!-- close app -->
+
+<script>
+// ================== Data & State Management ==================
+// ================== Data & State ==================
+let members = JSON.parse(localStorage.getItem('members')) || [];
+let savings = JSON.parse(localStorage.getItem('savings')) || [];
+let loans = JSON.parse(localStorage.getItem('loans')) || [];
+let repayments = JSON.parse(localStorage.getItem('repayments')) || [];
+let dividendsData = JSON.parse(localStorage.getItem('dividends')) || [];
+let audit = JSON.parse(localStorage.getItem('audit')) || [];
+
+const users = [
+  {u:"admin",p:"admin123"},
+  {u:"treasurer",p:"123"},
+  // Members are identified by Staff ID, no password for self-service login
+  // For management login, use username/password
+];
+
+let currentUser = null; // will store username or "member"
+
+function save() {
+  localStorage.setItem("members", JSON.stringify(members));
+  localStorage.setItem("savings", JSON.stringify(savings));
+  localStorage.setItem("loans", JSON.stringify(loans));
+  localStorage.setItem("repayments", JSON.stringify(repayments));
+  localStorage.setItem("dividends", JSON.stringify(dividendsData));
+  localStorage.setItem("audit", JSON.stringify(audit));
+}
+
+function log(action) {
+  audit.push({ time: new Date().toLocaleString(), user: currentUser || "System", action });
+  save();
+  renderAudit();
+}
+
+// ================== Login/Logout ==================
+// ================== Login ==================
+function login() {
+  const u= document.getElementById('username').value.trim();
+  const p= document.getElementById('password').value.trim();
+  // Check if login is admin/management
+  const user= users.find(x => x.u===u && x.p===p);
+  if(user){
+    currentUser=u;
+  } else {
+    // Check if Staff ID exists for member login
+    const member= members.find(m => m.staff===u);
+    if(member){
+      currentUser=member.staff; // member Staff ID
+    } else {
+      alert("Invalid credentials");
+      return;
+    }
+  }
+  document.getElementById('loginOverlay').style.display='none';
+  document.getElementById('app').style.display='block';
+
+  if(currentUser==="admin" || currentUser==="treasurer"){
+
+  showSection('dashboard');
+  updateUI();
+
+}else{
+
+  // Hide admin interface
+  document.querySelectorAll(".admin-only").forEach(e=>e.style.display="none");
+  
+  // Show member portal
+  document.querySelectorAll(".member-only").forEach(e=>e.style.display="block");
+
+  showSection('memberPortal');
+
+  showMemberData(currentUser);
+
+}
+  log(`User ${u} logged in`);
+}
+
+function logout() {
+  location.reload();
+}
+
+function showSection(id) {
+  document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// ================== Member Self-Service ==================
+function showMemberData(staffID) {
+  // Filter data for this member
+  const member= members.find(m=>m.staff===staffID);
+  if(!member) return;
+
+  // Calculate totals
+  const memberSavings = savings.filter(s=>s.staffID===staffID).reduce((a,s)=>a+(s.amount||0),0);
+  const memberLoans= loans.filter(l=>l.staffID===staffID);
+  const totalLoan= memberLoans.reduce((a,l)=>a+(l.amount||0),0);
+  const totalBalance= memberLoans.reduce((a,l)=>a+(l.balance||0),0);
+  const memberDividends= dividendsData.find(d=>d.staff===staffID);
+  const dividendAmt= memberDividends?memberDividends.dividend:0;
+
+  // Update cards
+  document.getElementById('mSavings').textContent=money(memberSavings);
+  document.getElementById('mLoan').textContent=money(totalLoan);
+  document.getElementById('mBalance').textContent=money(totalBalance);
+  document.getElementById('mDividend').textContent=money(dividendAmt);
+
+  // Populate savings table
+  const tbodySavings=document.getElementById('memberSavingsTable');
+  tbodySavings.innerHTML='';
+  savings.filter(s=>s.staffID===staffID).forEach(s=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${s.date}</td><td>${money(s.amount)}</td><td>${s.source}</td><td>${s.status}</td>`;
+    tbodySavings.appendChild(tr);
+  });
+
+  // Populate loans table
+  const tbodyLoans=document.getElementById('memberLoanTable');
+  tbodyLoans.innerHTML='';
+  memberLoans.forEach(l=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${l.date}</td><td>${money(l.amount)}</td><td>${l.interest}%</td><td>${l.months}</td><td>${money(l.balance)}</td>`;
+    tbodyLoans.appendChild(tr);
+  });
+
+  // Populate repayments table
+  const tbodyRepay=document.getElementById('memberRepayTable');
+  tbodyRepay.innerHTML='';
+  repayments.filter(r=>r.staffID===staffID).forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${r.paymentDate}</td><td>${money(r.amount)}</td><td>${r.method}</td>`;
+    tbodyRepay.appendChild(tr);
+  });
+}
+
+
+// ================== Dashboard Chart ==================
+let dashboardChart=null;
+function updateDashboardChart() {
+  const ctx = document.getElementById('financeChart').getContext('2d');
+  const totalMembers=members.length;
+  const totalSavings=savings.reduce((a,s)=>a+(s.amount||0),0);
+  const totalLoans=loans.reduce((a,l)=>a+(l.amount||0),0);
+  const totalBalance=loans.reduce((a,l)=>a+(l.balance||0),0);
+  
+  const data = {
+    labels: ['Members', 'Savings', 'Loans', 'Loan Balance'],
+    datasets: [{
+      label: 'Statistics',
+      data: [totalMembers, totalSavings, totalLoans, totalBalance],
+      backgroundColor: ['#4e79a7','#f28e2b','#e15759','#76b7b2'],
+    }]
+  };
+
+  if(dashboardChart) dashboardChart.destroy();
+  dashboardChart=new Chart(ctx,{
+    type:'bar',
+    data,
+    options:{
+      responsive:true,
+      plugins:{ legend:{ display:false }, title:{ display:false } },
+      scales:{
+        y:{ beginAtZero:true }
+      }
+    }
+  });
+}
+
+// ================== Management functions (update UI, generate reports) ==================
+
+function updateUI() {
+
+  populateDeptFilter();
+
+  renderMembersTable();
+
+  renderSavings();
+
+  renderLoans();
+
+  renderRepayments();
+
+  updateSavingsSummary();
+
+  updateSummary();
+
+  updateDashboard();
+
+  updateDashboardChart();
+
+  renderAudit();
+
+}
+function populateDeptFilter() {
+  const depts = [...new Set(members.map(m => m.dept).filter(Boolean))];
+  const filter = document.getElementById('filterDept');
+  filter.innerHTML='<option value="">Filter by Department</option>';
+  depts.forEach(d => {
+    const opt=document.createElement('option');
+    opt.value=d; opt.textContent=d; filter.appendChild(opt);
+  });
+}
+
+function updateSummary() {
+  document.querySelectorAll('#membersCount').forEach(e => e.textContent=members.length);
+  document.querySelectorAll('#activeMembers').forEach(e => e.textContent=members.filter(m=>m.status==='Active').length);
+  const totalShare=members.reduce((a,m)=>a+(m.share||0),0);
+  document.querySelectorAll('#totalShares').forEach(e => e.textContent=totalShare+' UGX');
+}
+
+function renderMembersTable(filter=members) {
+  const tbody=document.getElementById('memberTable');
+  tbody.innerHTML='';
+  filter.forEach((m,i) => {
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><img src="${m.photo||''}" style="width:50px;height:50px;object-fit:cover"></td>
+      <td>${m.name}</td>
+      <td>${m.staff}</td>
+      <td>${m.gender}</td>
+      <td>${m.dept}</td>
+      <td>${m.phone}</td>
+      <td>${m.share}</td>
+      <td>${m.status}</td>
+      <td>
+        <button onclick="editMember(${i})" style="font-size:1em;">Edit</button>
+        <button onclick="deleteMember(${i})" style="font-size:1em;">Delete</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+const memberForm=document.getElementById('memberForm');
+const photoInput=document.getElementById('photo');
+const photoPreview=document.getElementById('photoPreview');
+let editMemberIdx=null;
+
+photoInput.addEventListener('change', () => {
+  const fr=new FileReader();
+  fr.onload=function() { photoPreview.src=fr.result; photoPreview.style.display='block'; }
+  fr.readAsDataURL(photoInput.files[0]);
+});
+
+function resetMemberForm() {
+  memberForm.reset();
+  photoPreview.style.display='none';
+  photoPreview.src='';
+}
+
+memberForm.onsubmit=function(e){
+  e.preventDefault();
+  const newMember={
+    name:document.getElementById('name').value.trim(),
+    staff:document.getElementById('staff').value.trim(),
+    gender:document.getElementById('gender').value,
+    nid:document.getElementById('nid').value.trim(),
+    dept:document.getElementById('dept').value.trim(),
+    phone:document.getElementById('phone').value.trim(),
+    email:document.getElementById('email').value.trim(),
+    address:document.getElementById('address').value.trim(),
+    share:parseFloat(document.getElementById('share').value),
+    joinDate:document.getElementById('joinDate').value,
+    status:document.getElementById('status').value,
+    photo:photoPreview.src||''
+  };
+  if(editMemberIdx!==null){
+    members[editMemberIdx]=newMember;
+    log(`Edited member: ${newMember.name} (${newMember.staff})`);
+    editMemberIdx=null;
+  }else{
+    members.push(newMember);
+    log(`Added member: ${newMember.name} (${newMember.staff})`);
+  }
+  save(); 
+  resetMemberForm(); 
+  updateUI();
+}
+
+function deleteMember(i) {
+  if(confirm("Delete this member?")){
+    log(`Deleted member: ${members[i].name} (${members[i].staff})`);
+    members.splice(i,1);
+    save(); 
+    updateUI();
+  }
+}
+
+function editMember(i) {
+  const m=members[i];
+  document.getElementById('name').value=m.name;
+  document.getElementById('staff').value=m.staff;
+  document.getElementById('gender').value=m.gender;
+  document.getElementById('nid').value=m.nid||"";
+  document.getElementById('dept').value=m.dept;
+  document.getElementById('phone').value=m.phone;
+  document.getElementById('email').value=m.email;
+  document.getElementById('address').value=m.address||"";
+  document.getElementById('share').value=m.share;
+  document.getElementById('joinDate').value=m.joinDate;
+  document.getElementById('status').value=m.status;
+  if(m.photo){photoPreview.src=m.photo;photoPreview.style.display='block';}
+  else{photoPreview.src='';photoPreview.style.display='none';}
+  // Override submit for update
+  memberForm.onsubmit=function(e){
+    e.preventDefault();
+    members[i]={
+      ...members[i],
+      name:document.getElementById('name').value.trim(),
+      staff:document.getElementById('staff').value.trim(),
+      gender:document.getElementById('gender').value,
+      nid:document.getElementById('nid').value.trim(),
+      dept:document.getElementById('dept').value.trim(),
+      phone:document.getElementById('phone').value.trim(),
+      email:document.getElementById('email').value.trim(),
+      address:document.getElementById('address').value.trim(),
+      share:parseFloat(document.getElementById('share').value),
+      joinDate:document.getElementById('joinDate').value,
+      status:document.getElementById('status').value,
+      photo:photoPreview.src||''
+    };
+    log(`Edited member: ${members[i].name} (${members[i].staff})`);
+    save(); 
+    resetMemberForm(); 
+    // Revert to default submit
+    memberForm.onsubmit=defaultMemberSubmit;
+    updateUI();
+  }
+}
+
+// Save the default submit handler
+function defaultMemberSubmit(e){
+  e.preventDefault();
+  const newMember={
+    name:document.getElementById('name').value.trim(),
+    staff:document.getElementById('staff').value.trim(),
+    gender:document.getElementById('gender').value,
+    nid:document.getElementById('nid').value.trim(),
+    dept:document.getElementById('dept').value.trim(),
+    phone:document.getElementById('phone').value.trim(),
+    email:document.getElementById('email').value.trim(),
+    address:document.getElementById('address').value.trim(),
+    share:parseFloat(document.getElementById('share').value),
+    joinDate:document.getElementById('joinDate').value,
+    status:document.getElementById('status').value,
+    photo:photoPreview.src||''
+  };
+  members.push(newMember);
+  log(`Added member: ${newMember.name} (${newMember.staff})`);
+  save();
+  resetMemberForm();
+  updateUI();
+}
+document.getElementById('memberForm').onsubmit=defaultMemberSubmit;
+
+// ================== Savings Management ==================
+const savingTable=document.getElementById('savingTable');
+const totalSavingsEl=document.getElementById('totalSavings');
+const confirmedSavingsEl=document.getElementById('confirmedSavings');
+const savingForm=document.getElementById('savingForm');
+
+function renderSavings() {
+  savingTable.innerHTML='';
+  savings.forEach((s,i)=>{
+    const m=members.find(m=>m.staff===s.staffID);
+    const row=document.createElement('tr');
+    row.innerHTML=`
+      <td>${m?m.name:'Unknown'} (${s.staffID})</td>
+      <td>${s.date}</td>
+      <td>${s.amount}</td>
+      <td>${s.source}</td>
+      <td>${s.reference||'-'}</td>
+      <td>${s.status}</td>
+      <td>${s.notes||'-'}</td>
+      <td>
+        <button onclick="editSaving(${i})" style="font-size:1em;">Edit</button>
+        <button onclick="deleteSaving(${i})" style="font-size:1em;">Delete</button>
+      </td>
+    `;
+    savingTable.appendChild(row);
+  });
+}
+
+function saveSavings() {
+  localStorage.setItem('savings',JSON.stringify(savings));
+  renderSavings();
+  updateSavingsSummary();
+}
+
+function updateSavingsSummary() {
+  const total=savings.reduce((a,s)=>a+(s.amount||0),0);
+  const confirmed=savings.filter(s=>s.status==='Confirmed').reduce((a,s)=>a+(s.amount||0),0);
+  document.getElementById('totalSavings').textContent=total;
+  document.getElementById('confirmedSavings').textContent=confirmed;
+}
+
+function deleteSaving(i) {
+  if(confirm("Delete?")){ 
+    log(`Deleted saving for: ${savings[i].staffID}`);savings.splice(i,1); saveSavings(); }
+}
+
+function editSaving(i) {
+  const s=savings[i];
+  document.getElementById('sMember').value=s.staffID;
+  document.getElementById('sDate').value=s.date;
+  document.getElementById('sAmount').value=s.amount;
+  document.getElementById('sSource').value=s.source;
+  document.getElementById('sReference').value=s.reference||'';
+  document.getElementById('sNotes').value=s.notes||'';
+  document.getElementById('sStatus').value=s.status;
+  // Override submit for update
+  document.getElementById('savingForm').onsubmit=function(e){
+    e.preventDefault();
+    savings[i]={
+      staffID:document.getElementById('sMember').value.trim(),
+      memberName:(members.find(m=>m.staff===document.getElementById('sMember').value.trim())||{}).name||'',
+      date:document.getElementById('sDate').value,
+      amount:parseFloat(document.getElementById('sAmount').value),
+      source:document.getElementById('sSource').value,
+      reference:document.getElementById('sReference').value.trim(),
+      notes:document.getElementById('sNotes').value.trim(),
+      status:document.getElementById('sStatus').value
+    };
+    log(`Edited saving for: ${savings[i].staffID}`);
+    saveSavings();
+    document.getElementById('savingForm').reset();
+    document.getElementById('sReference').value='';
+    document.getElementById('sNotes').value='';
+    // Reset submit handler to default
+    document.getElementById('savingForm').onsubmit=saveNewSaving;
+    updateUI();
+  }
+}
+
+// Save the default submit handler for savings
+function saveNewSaving(e){
+  e.preventDefault();
+  const newSave={
+    staffID:document.getElementById('sMember').value.trim(),
+    memberName:(members.find(m=>m.staff===document.getElementById('sMember').value.trim())||{}).name||'',
+    date:document.getElementById('sDate').value,
+    amount:parseFloat(document.getElementById('sAmount').value),
+    source:document.getElementById('sSource').value,
+    reference:document.getElementById('sReference').value.trim(),
+    notes:document.getElementById('sNotes').value.trim(),
+    status:document.getElementById('sStatus').value
+  };
+  savings.push(newSave);
+  log(`Added saving for: ${newSave.staffID}`);
+  saveSavings();
+  document.getElementById('savingForm').reset();
+  document.getElementById('sReference').value='';
+  document.getElementById('sNotes').value='';
+}
+document.getElementById('savingForm').onsubmit=saveNewSaving;
+
+// ================== Dividends ==================
+function calculateDividends(){
+
+  const profit=parseFloat(document.getElementById("profit").value)
+
+  const totalSavings=savings.reduce((a,s)=>a+s.amount,0)
+
+  dividendsData=[]
+
+  members.forEach(m=>{
+
+    const memberSavings=savings
+    .filter(s=>s.staffID===m.staff)
+    .reduce((a,s)=>a+s.amount,0)
+
+    const dividend=(memberSavings/totalSavings)*profit
+
+    dividendsData.push({
+      staff:m.staff,
+      name:m.name,
+      dividend:dividend
+    })
+
+  })
+
+  save()
+
+}
+// ================== Loans Management ==================
+
+const loanTable = document.getElementById("loanTable");
+const loanForm = document.getElementById("loanForm");
+
+let editLoanIndex = null;
+
+// Find member name
+function findMemberName(staffID){
+  const m = members.find(m => m.staff === staffID);
+  return m ? m.name : "";
+}
+
+// ================= ADD / UPDATE LOAN =================
+
+loanForm.addEventListener("submit", function(e){
+
+  e.preventDefault();
+
+  const staffID = document.getElementById("loanMember").value.trim();
+  const amount = parseFloat(document.getElementById("loanAmount").value);
+  const interest = parseFloat(document.getElementById("interest").value);
+  const months = parseInt(document.getElementById("months").value);
+  const date = document.getElementById("loanDate").value;
+  const purpose = document.getElementById("loanPurpose").value.trim();
+  const reference = document.getElementById("loanRef").value.trim();
+  const status = document.getElementById("loanStatus").value;
+
+  if(!staffID || isNaN(amount) || isNaN(interest) || isNaN(months) || !date){
+    alert("Fill all fields");
+    return;
+  }
+
+  const memberName = findMemberName(staffID);
+
+  if(!memberName){
+    alert("Member not found");
+    return;
+  }
+
+  const totalInterest = (amount * interest) / 100;
+  const totalRepayment = amount + totalInterest;
+
+  const loanData = {
+    staffID,
+    memberName,
+    date,
+    amount,
+    interest,
+    months,
+    purpose,
+    reference,
+    status,
+    balance: totalRepayment,
+    totalRepayment
+  };
+
+  if(editLoanIndex === null){
+
+    loans.push(loanData);
+    log(`Added loan for: ${memberName} (${staffID})`);
+
+  }else{
+
+    loans[editLoanIndex] = loanData;
+    log(`Edited loan for: ${memberName} (${staffID})`);
+
+    editLoanIndex = null;
+
+  }
+
+  saveLoans();
+  loanForm.reset();
+  updateUI();
+
+const eligible=calculateLoanEligibility(staffID)
+
+if(amount>eligible){
+  alert("Loan exceeds eligibility. Max allowed: "+money(eligible))
+  return
+}
+});
+
+
+// ================= RENDER LOANS =================
+
+function renderLoans(){
+
+  loanTable.innerHTML = "";
+
+  loans.forEach((l,i)=>{
+
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td>${l.memberName} (${l.staffID})</td>
+      <td>${money(l.amount)}</td>
+
+      <td>${l.interest}</td>
+      <td>${l.months}</td>
+      <td>${l.status}</td>
+      <td>${money(l.balance)}</td>
+      <td>
+        <button onclick="editLoan(${i})">Edit</button>
+        <button onclick="deleteLoan(${i})">Delete</button>
+      </td>
+    `;
+
+    loanTable.appendChild(row);
+
+  });
+
+}
+
+
+// ================= SAVE LOANS =================
+
+function saveLoans(){
+
+  localStorage.setItem("loans", JSON.stringify(loans));
+
+  renderLoans();
+  renderRepayments();
+
+}
+
+
+// ================= DELETE LOAN =================
+
+function deleteLoan(i){
+
+  if(!confirm("Delete loan?")) return;
+
+  log(`Deleted loan for: ${loans[i].memberName}`);
+
+  loans.splice(i,1);
+
+  saveLoans();
+
+}
+
+
+// ================= EDIT LOAN =================
+
+function editLoan(i){
+
+  const l = loans[i];
+
+  document.getElementById("loanMember").value = l.staffID;
+  document.getElementById("loanAmount").value = l.amount;
+  document.getElementById("interest").value = l.interest;
+  document.getElementById("months").value = l.months;
+  document.getElementById("loanDate").value = l.date;
+  document.getElementById("loanPurpose").value = l.purpose;
+  document.getElementById("loanRef").value = l.reference;
+  document.getElementById("loanStatus").value = l.status;
+
+  editLoanIndex = i;
+
+}// ================== Loan Repayments ==================
+
+const repayForm = document.getElementById("repayForm");
+const repayTable = document.getElementById("repayTable");
+
+// Load repayments from storage
+/* ================= RECORD REPAYMENT ================= */
+
+repayForm.addEventListener("submit", function(e){
+
+  e.preventDefault();
+
+  const staffID = document.getElementById("repayMember").value.trim();
+  const amount = parseFloat(document.getElementById("repayAmount").value);
+  const date = document.getElementById("paymentDate").value;
+  const method = document.getElementById("paymentMethod").value;
+
+  if(!staffID || isNaN(amount) || !date || !method){
+    alert("Fill all fields");
+    return;
+  }
+
+  const memberName = findMemberName(staffID);
+
+  if(!memberName){
+    alert("Member not found");
+    return;
+  }
+
+  /* ================= DISTRIBUTE PAYMENT ================= */
+
+  let remaining = amount;
+
+  const memberLoans = loans.filter(l => l.staffID === staffID && l.balance > 0);
+
+  if(memberLoans.length === 0){
+    alert("This member has no active loan");
+    return;
+  }
+
+  memberLoans.forEach(loan => {
+
+    if(remaining <= 0) return;
+
+    const pay = Math.min(loan.balance, remaining);
+
+    loan.balance -= pay;
+
+    remaining -= pay;
+
+  });
+
+  /* ================= SAVE REPAYMENT ================= */
+
+  repayments.push({
+    staffID,
+    memberName,
+    amount,
+    paymentDate: date,
+    method
+  });
+
+  log(`Recorded repayment for: ${memberName} (${staffID})`);
+
+  saveLoans();
+  saveRepayments();
+
+  repayForm.reset();
+
+  updateDashboard();
+  renderRepayments();
+
+});
+
+
+/* ================= SAVE REPAYMENTS ================= */
+
+function saveRepayments(){
+
+  localStorage.setItem("repayments", JSON.stringify(repayments));
+
+}
+
+
+/* ================= RENDER REPAYMENTS ================= */
+
+function renderRepayments(){
+
+  repayTable.innerHTML = "";
+
+  repayments.forEach(r => {
+
+    const totalBalance = loans
+      .filter(l => l.staffID === r.staffID)
+      .reduce((a,l) => a + l.balance, 0);
+
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td>${r.memberName} (${r.staffID})</td>
+      <td>${r.amount}</td>
+      <td>${r.paymentDate}</td>
+      <td>${r.method}</td>
+      <td>${totalBalance.toFixed(2)}</td>
+    `;
+
+    repayTable.appendChild(row);
+
+  });
+
+}// ================== Reports & Dashboard ==================
+/* ================= DASHBOARD METRICS ================= */
+
+function updateDashboard(){
+
+  const totalMembers = members.length;
+
+  const activeMembers = members.filter(m => m.status === "Active").length;
+
+  const totalShareCap = members.reduce((a,m)=>a + (m.share || 0),0);
+
+  const totalSavingsAmt = savings.reduce((a,s)=>a + (s.amount || 0),0);
+
+  const totalLoansAmt = loans.reduce((a,l)=>a + (l.amount || 0),0);
+
+  const totalRepaid = repayments.reduce((a,r)=>a + (r.amount || 0),0);
+
+  const totalDividends = dividendsData.reduce((a,d)=>a + (d.dividend || 0),0);
+
+  const financials = JSON.parse(localStorage.getItem("financials")) || {};
+
+  const netIncome =
+    (financials.incomeStatement || []).find(r=>r[0]==="Net Income")?.[1] || 0;
+
+  document.getElementById("dashboardMetrics").innerHTML = `
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:15px; width:100%;">
+
+    <div class="metricCard">Members<br><b>${totalMembers}</b></div>
+
+    <div class="metricCard">Active Members<br><b>${activeMembers}</b></div>
+
+    <div class="metricCard">Share Capital<br><b>${money(totalShareCap)}</b></div>
+
+    <div class="metricCard">Total Savings<br><b>${money(totalSavingsAmt)}</b></div>
+
+    <div class="metricCard">Total Loans<br><b>${money(totalLoansAmt)}</b></div>
+
+    <div class="metricCard">Total Repaid<br><b>${money(totalRepaid)}</b></div>
+
+    <div class="metricCard">Dividends Paid<br><b>${money(totalDividends)}</b></div>
+
+    <div class="metricCard">Net Income<br><b>${money(netIncome)}</b></div>
+
+  </div>
+  `;
+
+  updateDashboardChart();
+
+}
+
+
+/* ================= MEMBER SUMMARY ================= */
+
+function generateMemberSummary(){
+  if(currentUser!=="admin" && currentUser!=="treasurer"){
+    alert("Access Denied");
+    return;
+  }
+
+  const data = [["Name","Staff ID","Department","Status","Savings"]];
+
+  members.forEach(m=>{
+
+    const memberSavings = savings
+      .filter(s=>s.staffID===m.staff)
+      .reduce((a,b)=>a+b.amount,0);
+
+    data.push([
+      m.name,
+      m.staff,
+      m.dept,
+      m.status,
+      memberSavings
+    ]);
+
+  });
+
+  renderReport(data,"Member Summary");
+
+}
+
+
+/* ================= SAVINGS REPORT ================= */
+
+function generateSavingsReport(){
+    if(currentUser!=="admin" && currentUser!=="treasurer"){ alert("Access Denied"); 
+    return; }
+
+  const data = [["Member","Staff ID","Amount","Source","Date"]];
+
+  savings.forEach(s=>{
+
+    const m = members.find(m=>m.staff===s.staffID);
+
+    data.push([
+      m ? m.name : "",
+      s.staffID,
+      s.amount,
+      s.source || "",
+      s.date || ""
+    ]);
+
+  });
+
+  renderReport(data,"Savings Report");
+
+}
+
+
+/* ================= DIVIDENDS REPORT ================= */
+
+function generateDividendsReport(){
+if(currentUser!=="admin" && currentUser!=="treasurer"){ alert("Access Denied"); 
+return; }
+  const data = [["Member","Staff ID","Savings","Dividend"]];
+
+  members.forEach(m=>{
+
+    const memberSavings = savings
+      .filter(s=>s.staffID===m.staff)
+      .reduce((a,b)=>a+b.amount,0);
+
+    const div = dividendsData.find(d=>d.staff===m.staff);
+
+    data.push([
+      m.name,
+      m.staff,
+      memberSavings,
+      div ? div.dividend : 0
+    ]);
+
+  });
+
+  renderReport(data,"Dividends Report");
+
+}
+
+
+/* ================= INCOME STATEMENT ================= */
+
+function generateIncomeStatement(){
+if(currentUser!=="admin" && currentUser!=="treasurer"){ alert("Access Denied"); 
+return; }
+  const financials = JSON.parse(localStorage.getItem("financials")) || {};
+
+  const data = financials.incomeStatement || [
+    ["Revenue","Amount"],
+    ["Total Revenue",0],
+    ["Expenses","Amount"],
+    ["Total Expenses",0],
+    ["Net Income",0]
+  ];
+
+  renderReport(data,"Income Statement");
+
+}
+
+
+/* ================= BALANCE SHEET ================= */
+
+function generateBalanceSheet(){
+if(currentUser!=="admin" && currentUser!=="treasurer"){ alert("Access Denied"); 
+return; }
+  const financials = JSON.parse(localStorage.getItem("financials")) || {};
+
+  const data = financials.balanceSheet || [
+    ["Assets","Amount"],
+    ["Total Assets",0],
+    ["Liabilities","Amount"],
+    ["Total Liabilities",0],
+    ["Owner Equity","Amount"]
+  ];
+
+  renderReport(data,"Balance Sheet");
+
+}
+
+
+/* ================= CASH FLOW ================= */
+
+function generateCashFlow(){
+if(currentUser!=="admin" && currentUser!=="treasurer"){ alert("Access Denied"); 
+return; }
+  const financials = JSON.parse(localStorage.getItem("financials")) || {};
+
+  const data = financials.cashFlow || [
+    ["Cash Flow","Amount"],
+    ["Operating",0],
+    ["Investing",0],
+    ["Financing",0],
+    ["Net Change",0]
+  ];
+
+  renderReport(data,"Cash Flow");
+
+}
+
+
+/* ================= RENDER REPORT ================= */
+
+function renderReport(data,title){
+
+  let html = `<h3 style="margin-bottom:15px">${title}</h3>`;
+
+  html += `<table style="width:100%; border-collapse:collapse;">`;
+
+  data.forEach((row,i)=>{
+
+    html += "<tr>";
+
+    row.forEach(cell=>{
+
+      if(i===0)
+        html += `<th style="border:1px solid #ddd;padding:8px;background:#007bff;color:#fff;">${cell}</th>`;
+      else
+        html += `<td style="border:1px solid #ddd;padding:8px;">${cell}</td>`;
+
+    });
+
+    html += "</tr>";
+
+  });
+
+  html += "</table>";
+
+  document.getElementById("reportOutput").innerHTML = html;
+
+}
+
+
+/* ================= EXPORT REPORT ================= */
+
+function exportCurrentReport(){
+
+  const table = document.querySelector("#reportOutput table");
+
+  if(!table){
+    alert("Generate a report first");
+    return;
+  }
+
+  const wb = XLSX.utils.table_to_book(table);
+
+  XLSX.writeFile(wb,"SACCO_Report.xlsx");
+
+}
+
+
+/* ================= MONEY FORMAT ================= */
+
+function money(x){
+  return Number(x || 0).toLocaleString() + " UGX";
+}
+// ================== Audit Logs ==================
+const auditTable=document.getElementById('auditTable');
+
+function renderAudit() {
+  auditTable.innerHTML='';
+  for(let i=audit.length-1;i>=0;i--){
+    const a=audit[i];
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${a.time}</td><td>${a.user}</td><td>${a.action}</td>`;
+    auditTable.appendChild(tr);
+  }
+}
+
+// ================== Initialize UI ==================
+updateUI();
+
+renderLoans();
+
+renderRepayments();
+
+renderSavings();
+// ================== Dark Mode Toggle ==================
+function toggleDark() {
+  document.body.classList.toggle("darkMode");
+}
+
+// ================== Backup & Restore ==================
+function backup() {
+  const data={
+    members,
+    savings,
+    loans,
+    repayments,
+    dividendsData,
+    audit
+  }
+  const blob=new Blob([JSON.stringify(data)],{type:"application/json"})
+  const a=document.createElement("a")
+  a.href=URL.createObjectURL(blob)
+  a.download="sacco_backup.json"
+  a.click()
+}
+
+function restore() {
+  const input=document.createElement("input")
+  input.type="file"
+  input.onchange=e=>{
+    const reader=new FileReader()
+    reader.onload=function(){
+      const data=JSON.parse(reader.result)
+      members=data.members || []
+      savings=data.savings || []
+      loans=data.loans || []
+      repayments=data.repayments || []
+      dividendsData=data.dividendsData || []
+      audit=data.audit || []
+      save()
+      updateUI()
+    }
+    reader.readAsText(e.target.files[0])
+  }
+  input.click()
+}
+function generateMemberStatement(staffID){
+
+  const member = members.find(m=>m.staff===staffID);
+
+  const totalSavings = savings
+    .filter(s=>s.staffID===staffID)
+    .reduce((a,s)=>a+s.amount,0);
+
+  const totalLoans = loans
+    .filter(l=>l.staffID===staffID)
+    .reduce((a,l)=>a+l.amount,0);
+
+  const loanBalance = loans
+    .filter(l=>l.staffID===staffID)
+    .reduce((a,l)=>a+l.balance,0);
+
+  const totalRepay = repayments
+    .filter(r=>r.staffID===staffID)
+    .reduce((a,r)=>a+r.amount,0);
+
+  const div = dividendsData.find(d=>d.staff===staffID);
+
+  const dividend = div ? div.dividend : 0;
+
+  document.getElementById("memberStatement").innerHTML = `
+
+  <table>
+
+  <tr><th>Item</th><th>Amount</th></tr>
+
+  <tr><td>Total Savings</td><td>${money(totalSavings)}</td></tr>
+
+  <tr><td>Total Loans</td><td>${money(totalLoans)}</td></tr>
+
+  <tr><td>Total Repaid</td><td>${money(totalRepay)}</td></tr>
+
+  <tr><td>Loan Balance</td><td>${money(loanBalance)}</td></tr>
+
+  <tr><td>Dividend Earned</td><td>${money(dividend)}</td></tr>
+
+  </table>
+
+  `;
+
+}
+showMemberData(currentUser);
+generateMemberStatement(currentUser);
+
+function downloadStatement(){
+
+  const table = document.querySelector("#memberStatement table");
+
+  const wb = XLSX.utils.table_to_book(table);
+
+  XLSX.writeFile(wb,"My_SACCO_Statement.xlsx");
+
+}
+function generateAmortization(loan){
+
+  const schedule=[]
+
+  const monthlyInterest=(loan.amount*(loan.interest/100))/loan.months
+
+  const monthlyPrincipal=loan.amount/loan.months
+
+  let balance=loan.amount
+
+  for(let m=1;m<=loan.months;m++){
+
+    const payment=monthlyPrincipal+monthlyInterest
+
+    balance-=monthlyPrincipal
+
+    schedule.push({
+      month:m,
+      payment:payment,
+      principal:monthlyPrincipal,
+      interest:monthlyInterest,
+      balance:Math.max(balance,0)
+    })
+
+  }
+
+  return schedule
+}
+loanData.schedule = generateAmortization(loanData)
+function calculateLoanEligibility(staffID){
+
+  const memberSavings=savings
+  .filter(s=>s.staffID===staffID)
+  .reduce((a,s)=>a+s.amount,0)
+
+  const multiplier=3
+
+  return memberSavings*multiplier
+}
+
+function calculateMemberScore(staffID){
+
+  const savingsAmt=savings
+  .filter(s=>s.staffID===staffID)
+  .reduce((a,s)=>a+s.amount,0)
+
+  const loanBalance=loans
+  .filter(l=>l.staffID===staffID)
+  .reduce((a,l)=>a+l.balance,0)
+
+  const repaymentsAmt=repayments
+  .filter(r=>r.staffID===staffID)
+  .reduce((a,r)=>a+r.amount,0)
+
+  let score=0
+
+  score+=savingsAmt*0.4
+  score+=repaymentsAmt*0.4
+  score-=loanBalance*0.2
+
+  return Math.max(score,0)
+}
+function generateMemberCard(staffID){
+
+  const member=members.find(m=>m.staff===staffID)
+
+  const html=`
+
+  <div style="width:350px;border:2px solid #003366;padding:15px">
+
+  <h3>OPM ARUA SACCO</h3>
+
+  <img src="${member.photo}" style="width:80px">
+
+  <p>Name: ${member.name}</p>
+
+  <p>Member ID: ${member.staff}</p>
+
+  <p>Department: ${member.dept}</p>
+
+  <p>Status: ${member.status}</p>
+
+  </div>
+  `
+
+  const w=window.open()
+
+  w.document.write(html)
+
+  w.print()
+
+}
+
+function sendSMS(staffID,message){
+
+  const member=members.find(m=>m.staff===staffID)
+
+  console.log("SMS to "+member.phone+": "+message)
+
+}
+sendSMS(newSave.staffID,"Your saving of "+money(newSave.amount)+" was received.")
+
+function generateMonthlyAnalytics(){
+
+  const monthly={}
+
+  savings.forEach(s=>{
+    const m=s.date.slice(0,7)
+    monthly[m]=(monthly[m]||0)+s.amount
+  })
+
+  const labels=Object.keys(monthly)
+
+  const values=Object.values(monthly)
+
+  new Chart(document.getElementById("financeChart"),{
+    type:"line",
+    data:{
+      labels:labels,
+      datasets:[{
+        label:"Monthly Savings",
+        data:values,
+        borderColor:"#0077cc",
+        fill:false
+      }]
+    }
+  })
+
+}
+
+// ================== Automatic Loan Penalty System ==================
+function applyPenalty(){
+
+  loans.forEach(l=>{
+
+    if(l.balance>0){
+
+      const penalty=l.balance*0.02
+
+      l.balance+=penalty
+
+    }
+
+  })
+
+  saveLoans()
+
+}
+
+//================= Data Encryption: Protect member financial data ==================
+function encrypt(data){
+
+  return btoa(JSON.stringify(data))
+
+}
+
+function decrypt(data){
+
+  return JSON.parse(atob(data))
+
+}
+</script>
+</body>
+</html>
